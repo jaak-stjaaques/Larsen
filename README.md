@@ -1,7 +1,7 @@
 # LARSEN
 
 <p align="center">
-  <img src="docs/screenshots/boot.png" width="320" alt="LARSEN boot screen: a wave running once round a ring, growing from green to amber and clipping red where it meets its own beginning; three faders inside">
+  <img src="docs/screenshots/boot.png" width="320" alt="LARSEN boot screen: a wave running the whole way round a ring, growing from green to amber, clipping red, and closing back into its own beginning; three faders inside">
   <img src="docs/screenshots/home.png" width="320" alt="HOME page: the desk. Three channels, each the pitch it howls at, its level and its gain against the edge; the routing as rings and arrows; the three faders and TAME / WILD">
 </p>
 <p align="center">

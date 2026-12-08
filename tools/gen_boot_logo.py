@@ -3,9 +3,9 @@
 """Draw LARSEN's boot logo and pack it into a small RGB565 run-length bitmap: assets/larsen-boot.png
 (240 x 240), assets/logo.png (480 x 480) and firmware/gen/larsen_boot_logo.h (what the firmware draws).
 
-The logo: a feedback loop. A wave runs once round a ring, clockwise, from a hiss at nine o'clock: it grows on every
-turn of the ring, goes from the meter's green to amber, and at the top of its growth it clips flat, red, just as it
-meets its own beginning. Inside the ring, three faders: the desk."""
+The logo: a feedback loop. A wave runs the whole way round a ring, clockwise, from a hiss at nine o'clock: it grows on
+every turn of the ring, goes from the meter's green to amber, clips flat and red at the top of its growth, and closes
+back into its own beginning. Inside the ring, three faders: the desk."""
 
 import math
 from itertools import groupby
@@ -40,23 +40,20 @@ N = 1400
 pts = []
 for i in range(N + 1):
     t = i / N
-    th = start + t * 2 * math.pi * 0.94
+    th = start + t * 2 * math.pi       # the whole way round, back to where it began
     amp = 0.3 * math.exp(t * 4.2)       # the howl growing, turn by turn
     w = amp * math.sin(t * 2 * math.pi * 24)
     w = max(-6.0, min(6.0, w))          # the saturator: the top of the growth clips flat
+    if t > 0.92:                        # (and settles back into the hiss where it began: the loop closes)
+        w *= (1 - t) / 0.08
     r = R + w
     x, y = cx + r * math.cos(th), cy + r * math.sin(th)
     col = lerp(GREEN, AMBER, min(1, t / 0.62)) if t < 0.62 else lerp(AMBER, RED, min(1, (t - 0.62) / 0.25))
+    if t > 0.92:
+        col = lerp(RED, GREEN, (t - 0.92) / 0.08)
     pts.append((x, y, col))
 for (x0, y0, c0), (x1, y1, _) in zip(pts, pts[1:]):
     d.line([(x0 * S, y0 * S), (x1 * S, y1 * S)], fill=c0, width=round(2.4 * S))
-# the arrow where it meets its beginning
-th = start + 2 * math.pi * 0.94
-ax, ay = cx + R * math.cos(th), cy + R * math.sin(th)
-tx, ty = -math.sin(th), math.cos(th)    # the tangent (clockwise)
-nx, ny = math.cos(th), math.sin(th)
-tip = (ax + tx * 11, ay + ty * 11)
-d.polygon([(tip[0] * S, tip[1] * S), ((ax + nx * 6) * S, (ay + ny * 6) * S), ((ax - nx * 6) * S, (ay - ny * 6) * S)], fill=RED)
 
 # three faders inside the ring: the desk
 for k, c in enumerate(CH):

@@ -24,4 +24,5 @@ The first LARSEN, on Dinghy (taken from SINEFX 0.0.1's platform).
 - 8 factory sounds (FIRST HOWL, GLASS ORGAN, THE EDGE, BAD CABLE, RING OF THREE, SUBMARINE, WASP NEST, TIDE POOL),
   8 USER slots.
 - The loops run at the full 44.1 kHz, 32-bit integer maths where it fits.
-- The boot logo: a wave growing once round a ring, clipping where it meets itself; three faders inside.
+- The boot logo: a wave growing the whole way round a ring, clipping, and closing back into its own beginning; three
+  faders inside.

@@ -15,8 +15,8 @@ complete source under the same licence too.
 - The ideas it plays with belong to everyone: the no-input mixing board (Toshimaru Nakamura, Sachiko M, and every
   engineer who ever patched a desk into itself); the Larsen effect, named after Søren Absalon Larsen; the
   state-variable filter; motion recording.
-- The boot screen is [a wave growing once round a ring, clipping where it meets its own beginning, three faders
-  inside](assets/larsen-boot.png) (`assets/logo.png`), drawn by `tools/gen_boot_logo.py`; it replaces Dinghy's logo.
+- The boot screen is [a wave growing the whole way round a ring, clipping, and closing back into its own
+  beginning, three faders inside](assets/larsen-boot.png) (`assets/logo.png`), drawn by `tools/gen_boot_logo.py`; it replaces Dinghy's logo.
 
 ## Who made what (Dinghy)
 
