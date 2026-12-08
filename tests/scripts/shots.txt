@@ -1,6 +1,6 @@
 # The screenshots of docs/screenshots and the hub card: tests/run_host.sh tests/scripts/shots.txt (LARSEN)
 # boot 900, home 3000, fx 3700, edit 4300, edit 2 4700, env 5100, lfo 5900, arp 7100, seq (notes and motion) 13000,
-# glo 13400
+# glo 13400, glo 2 14000
 # buttons: 0 OCT- 1 OCT+ 2 FX 3 SEL 4 ENV 5 LFO 6 EDIT 7 GLO 8 HOME 9 SAVE 10 ARP 11 SEQ 12 PLAY 13 REC
 # encoders: 0 SELECT 1 ALGORITHM 2..5 KNOB1..4 6 PRESETS
 900 shot
@@ -62,4 +62,6 @@
 13100 btn 12
 13200 btn 7
 13400 shot
-13500 end
+13600 btn 7
+14000 shot
+14100 end
