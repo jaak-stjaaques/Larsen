@@ -1,5 +1,9 @@
 # LARSEN operator manual
 
+## The idea in one minute
+
+<p align="center"><img src="screenshots/boot.png" width="320" alt="The boot screen: a wave running the whole way round a ring, growing from green to amber, clipping red, and closing back into its own beginning; three faders inside"></p>
+
 LARSEN is a **no-input mixing desk** inside the FM-1. A no-input desk has nothing plugged into it: its outputs are
 patched back into its own inputs, and turning a fader up far enough makes it howl, as a microphone does in front of
 its speaker (the *Larsen effect*). The EQ decides at what pitch it howls. LARSEN has **no oscillator anywhere**: every
