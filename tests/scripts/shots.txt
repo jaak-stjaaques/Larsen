@@ -1,0 +1,65 @@
+# The screenshots of docs/screenshots and the hub card: tests/run_host.sh tests/scripts/shots.txt (LARSEN)
+# boot 900, home 3000, fx 3700, edit 4300, edit 2 4700, env 5100, lfo 5900, arp 7100, seq (notes and motion) 13000,
+# glo 13400
+# buttons: 0 OCT- 1 OCT+ 2 FX 3 SEL 4 ENV 5 LFO 6 EDIT 7 GLO 8 HOME 9 SAVE 10 ARP 11 SEQ 12 PLAY 13 REC
+# encoders: 0 SELECT 1 ALGORITHM 2..5 KNOB1..4 6 PRESETS
+900 shot
+1000 enc 1 2
+1100 enc 2 4
+1150 enc 3 2
+1300 keys 0x4880
+3000 shot
+3100 btn 2
+3200 enc 5 12
+3700 shot
+3750 btn 6
+3800 enc 0 1
+3900 enc 5 6
+4300 shot
+4350 btn 6
+4700 shot
+4750 btn 4
+4800 enc 4 10
+5100 shot
+5200 btn 5
+5300 btn 5
+5400 enc 4 8
+5900 shot
+6000 keys 0
+6100 btn 10
+6200 btn 10
+6300 keys 0x4880
+7100 shot
+7200 keys 0
+7300 btn 10
+7400 btn 10
+7500 btn 13
+7600 keys 0x80
+7700 keys 0
+7800 keys 0x800
+7900 keys 0
+8000 btn 3
+8100 keys 0x4000
+8200 keys 0
+8300 keys 0x800
+8400 keys 0
+8500 btn 13
+8600 btn 12
+8700 btn 13
+8800 btn 8
+9000 enc 2 14
+9300 enc 2 14
+9600 enc 2 -20
+9900 enc 2 -20
+10200 enc 2 14
+10500 enc 5 20
+10800 enc 5 -20
+11100 enc 5 -20
+11400 enc 5 20
+11700 btn 13
+11800 btn 11
+13000 shot
+13100 btn 12
+13200 btn 7
+13400 shot
+13500 end

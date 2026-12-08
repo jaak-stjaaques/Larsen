@@ -1,0 +1,12 @@
+{
+  "what": "A no-input mixing desk: three channels feeding back into themselves, no oscillator anywhere. Over the edge a channel howls at the pitch of its EQ band; the keys move the bands and open the faders, in tune within a few cents. TAME holds the howl clean, WILD lets it clip and jump. Six routings (a ring through all three: it howls where they agree), an echo whose return feeds the desk, a limiter you cannot turn off, and a SEQ that records your knob moves into 4 motion lanes.",
+  "kinds": [
+    "synth",
+    "experimental"
+  ],
+  "play": "https://joakimeriksson.github.io/fm1-emu/",
+  "cheat": "https://github.com/jaak-stjaaques/Larsen/blob/main/docs/OPERATOR-MANUAL.md",
+  "image": "docs/fmhub-card.png",
+  "color": "#8CE07C",
+  "sounds": "presets"
+}
