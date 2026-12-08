@@ -69,6 +69,8 @@ EDIT and ENV. The fader rows turn amber over the edge.
 
 ## HOME: the desk
 
+<p align="center"><img src="screenshots/home.png" width="320" alt="HOME: the desk. Three channels, each the pitch it howls at, its level and its gain against the edge; the routing as rings and arrows; the three faders and TAME / WILD"></p>
+
 Each channel shows:
 
 - its number (underlined: the channel SELECT has chosen);
@@ -99,6 +101,8 @@ Under them, **the routing**: a ring under a channel means it hears itself; an ar
 
 ## EDIT: a channel's EQ
 
+<p align="center"><img src="screenshots/edit.png" width="320" alt="EDIT: a channel's loop gain across the frequencies, a peak at its band, the edge a dotted line; the pitch asked for and the pitch it howls at"></p>
+
 The picture is the selected channel's **loop gain across the frequencies**: its EQ band times its fader. The dotted
 line is the edge. **Wherever the curve stands over the line, the channel can howl.** At the top: the pitch the band
 **asks** for, and the pitch the channel actually **howls** at.
@@ -112,6 +116,8 @@ line is the edge. **Wherever the curve stands over the line, the channel can how
 
 **EDIT again**: how the keys play the desk.
 
+<p align="center"><img src="screenshots/edit2.png" width="320" alt="EDIT KEYS: how the keys play the desk; KEYS, GLIDE, SPREAD and LEVEL"></p>
+
 | Knob | |
 | --- | --- |
 | 1 **KEYS** | **POLY**: each key takes a channel of its own (three at a time). **ALL**: every key moves all three channels, spread (below). **SELECTED**: keys play only the selected channel; the other two keep their own pitch. |
@@ -120,6 +126,8 @@ line is the edge. **Wherever the curve stands over the line, the channel can how
 | 4 **LEVEL** | The desk's output level, before the limiter. |
 
 ## ENV: what a key does
+
+<p align="center"><img src="screenshots/env.png" width="320" alt="ENV: a key opens the fader; ATTACK, RELEASE, FLOOR and STRIKE"></p>
 
 A key **opens a fader**: the loop gain goes from the **FLOOR** up to the fader in the ATTACK time, and back down in
 the RELEASE time when you let go. Under the edge the channel then rings out by itself (a high SHARPNESS rings longer).
@@ -133,6 +141,8 @@ the RELEASE time when you let go. Under the edge the channel then rings out by i
 
 ## FX: the ECHO
 
+<p align="center"><img src="screenshots/fx.png" width="320" alt="ECHO: the repeats and the RETURN into the desk; TIME, FEEDBACK, MIX and RETURN"></p>
+
 An aux send from the desk to a tempo echo, and its **RETURN**: the echo fed back into the desk's inputs, a second,
 slower loop around the first. With a lot of RETURN and FEEDBACK, the echo keeps the desk going by itself.
 
@@ -145,6 +155,8 @@ slower loop around the first. With a lot of RETURN and FEEDBACK, the echo keeps 
 
 ## LFO
 
+<p align="center"><img src="screenshots/lfo.png" width="320" alt="LFO ON: the wave on FEEDBACK; TARGET, RATE, DEPTH and SHAPE"></p>
+
 | Knob | |
 | --- | --- |
 | 1 **TARGET** | PITCH (up to 7 semitones), FEEDBACK (it pushes the faders over the edge and back: a pulse), SHARPNESS, LOOP, COLOR, RETURN |
@@ -156,10 +168,14 @@ The three channels get the LFO a third of a cycle apart (the three dots on the p
 
 ## ARP
 
+<p align="center"><img src="screenshots/arp.png" width="320" alt="ARP ON: the pattern going up; PATTERN, RATE, RANGE and GATE"></p>
+
 Hold keys; the ARP plays them into the desk. **PATTERN** (UP, DOWN, UP DOWN, RANDOM, AS PLAYED), **RATE**
 (1/4 .. 1/32, triplets), **RANGE** (1 to 3 octaves), **GATE**.
 
 ## SEQ and MOTION
+
+<p align="center"><img src="screenshots/seq.png" width="320" alt="SEQ: five steps of notes, and under them two recorded motion lanes; RATE, GATE, LENGTH and MOTION"></p>
 
 **Notes.** Press **REC** with the transport stopped and play notes one by one (SEL: a rest). Press REC again to finish.
 **PLAY** plays them. With the transport running, REC records over the step that is playing.
@@ -187,6 +203,8 @@ recorded moves can take it somewhere a little different on every pass.
 The SEQ and the motion are not saved with the sound.
 
 ## GLO
+
+<p align="center"><img src="screenshots/glo.png" width="320" alt="GLO: the key and scale on a keyboard; KEY, SCALE, TEMPO and OCTAVE"> <img src="screenshots/glo2.png" width="320" alt="GLO 2: MIDI CH and SYNC"></p>
 
 **KEY**, **SCALE** (48), **TEMPO**, **OCTAVE**; GLO again: **MIDI CH** (OMNI or 1–16), **SYNC** (AUTO: a MIDI clock leads
 when there is one; INTERNAL). Every pitch in LARSEN goes through the scale: the keys, the PITCH knobs, the SEQ, the ARP.
