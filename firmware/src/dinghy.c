@@ -62,7 +62,11 @@ static void app_audio(int32_t *out, uint32_t frames)
  * The key, the scale, the tempo are how you play, not the sound: SAVE keeps them with the MIDI settings. */
 #define LONG_MS 700u
 #define SET_VER 1u
-static struct { uint8_t ver, ch, sync_int, tempo, key, scale; int8_t octave; uint8_t pad; } set = {SET_VER, 0, 0, 100, 0, 1, 0, 0};
+static struct { uint8_t ver, ch, sync_int, tempo, key, scale; int8_t octave; uint8_t xpose_to; } set = {SET_VER, 0, 0, 100, 0, 1, 0, 0};
+/* TRANSPOSE (on GLO, the keys): the SEQ and / or the ARP moved by this many steps of the scale */
+enum { XT_BOTH, XT_SEQ, XT_ARP, XPOSE_TOS };
+static const char *const xpose_to_names[XPOSE_TOS] = {"SEQ+ARP", "SEQ", "ARP"};
+static volatile int32_t xpose_steps;
 
 static char *put_num(char *p, int32_t v, int sign)
 {
@@ -93,7 +97,11 @@ static void scale_apply(void)
 
 /* a played note -> the pitch that sounds: the nearest note of the scale (CHROMATIC: itself), with its cents */
 static int32_t snap_pitch(int32_t note) { return scale_step_pitch(scale_note_step(note)); }
-static int32_t seq_pitch_of(uint8_t note) { return snap_pitch(note); }
+static int32_t seq_pitch_of(uint8_t note)       /* (the ISR) the SEQ's note, TRANSPOSEd */
+{
+    int32_t t = set.xpose_to == XT_ARP ? 0 : xpose_steps;
+    return scale_step_pitch(scale_note_step(note) + t);
+}
 static int32_t lowest_note(void) { return 53 + 12 * set.octave; }   /* F3 (the lowest key), by OCT- / OCT+ */
 
 /* ---------------------------------------------------------------------------------------------- the sound
@@ -121,7 +129,7 @@ static const pdef_t pdef[NPARAM] = {
     {0, 100, 2}, {0, 100, 2}, {0, 100, 2}, {0, 100, 2},
     {0, LFO_TARGETS - 1, 1}, {0, 100, 2}, {0, 100, 2}, {0, LFO_SHAPES - 1, 1}, {0, 1, 1},
     {0, ECHO_TIMES - 1, 1}, {0, 100, 2}, {0, 100, 2}, {0, 100, 2},
-    {0, ARP_PATTERNS - 1, 1}, {0, ARP_RATES - 1, 1}, {1, 3, 1}, {5, 100, 5}, {0, 1, 1},
+    {0, ARP_PATTERNS - 1, 1}, {0, ARP_RATES - 1, 1}, {1, 3, 1}, {5, 100, 5}, {0, 2, 1},   /* ARP: OFF, ON, LATCH */
 };
 
 typedef struct { uint8_t v[NPARAM]; uint8_t pad[64 - NPARAM]; } patch_t;
@@ -272,7 +280,7 @@ static void sound_publish(void)
     echo_fb_q15 = pat.v[PR_ECHO_FB] * 300;      /* (up to 0.92) */
     echo_mix_q15 = pat.v[PR_ECHO_MIX] * 327;
     echo_ret_q15 = pat.v[PR_ECHO_RET] * 327;
-    arp_on = pat.v[PR_ARP_ON];
+    arp_on = pat.v[PR_ARP_ON] != 0;
     arp_pattern = pat.v[PR_ARP_PAT];
     arp_rate = pat.v[PR_ARP_RATE];
     arp_octaves = pat.v[PR_ARP_OCT];
@@ -291,7 +299,11 @@ static uint8_t sel = 0;                         /* the channel EDIT works on (SE
 static void held_publish(void)
 {
     held_pub.n = 0;                             /* (the ISR may see it half done: a note short for a block) */
-    for (uint8_t i = 0; i < held_n; i++) { held_pub.note[i] = held_note[i]; held_pub.pitch[i] = (int16_t)snap_pitch(held_note[i]); }
+    int32_t t = set.xpose_to == XT_SEQ ? 0 : xpose_steps;
+    for (uint8_t i = 0; i < held_n; i++) {
+        held_pub.note[i] = held_note[i];
+        held_pub.pitch[i] = (int16_t)scale_step_pitch(scale_note_step(held_note[i]) + t);
+    }
     held_pub.n = held_n;
     held_seq++;
 }
@@ -308,13 +320,24 @@ static void held_remove(uint8_t note)
     held_publish();
 }
 
+/* the ARP's notes: the keys held; LATCH: they stay when you let go, and the next key after letting go of all of them
+ * starts a new set (keys held together add to it) */
+#define ARP_LATCH 2u
+static uint8_t arp_fingers;                     /* keys down into the ARP now */
+static void arp_key(uint8_t on, uint8_t note)
+{
+    if (pat.v[PR_ARP_ON] != ARP_LATCH) { if (on) held_add(note); else held_remove(note); return; }
+    if (on) { if (!arp_fingers) held_n = 0; arp_fingers++; held_add(note); }
+    else if (arp_fingers) arp_fingers--;
+}
+
 static void seq_record(uint8_t note);
 static void play(uint8_t on, uint8_t note)      /* a key or MIDI, through the ARP when it is on */
 {
     uint32_t ch_out = midi_out_ch();
     if (on) midi_send(0x90u | ch_out, note, 100u);
     else midi_send(0x80u | ch_out, note, 0);
-    if (pat.v[PR_ARP_ON]) { if (on) held_add(note); else held_remove(note); }
+    if (pat.v[PR_ARP_ON]) arp_key(on, note);
     else note_send(on, note, snap_pitch(note), 0);
     if (on && rec_on) seq_record(note);
 }
@@ -322,6 +345,7 @@ static void play(uint8_t on, uint8_t note)      /* a key or MIDI, through the AR
 static void all_off(void)
 {
     held_n = 0;
+    arp_fingers = 0;
     held_publish();
     note_send(2, 0, 0, 0);
 }
@@ -423,7 +447,7 @@ static void live_note(uint32_t on, uint32_t note, uint32_t vel)
     note &= 127u;
     if (on) midi_held[note / 8u] |= (uint8_t)(1u << (note % 8u));
     else midi_held[note / 8u] &= (uint8_t)~(1u << (note % 8u));
-    if (pat.v[PR_ARP_ON]) { if (on) held_add((uint8_t)note); else held_remove((uint8_t)note); }
+    if (pat.v[PR_ARP_ON]) arp_key((uint8_t)on, (uint8_t)note);
     else note_send((uint8_t)on, (uint8_t)note, snap_pitch((int32_t)note), 0);
     if (on && rec_on) seq_record((uint8_t)note);
 }
@@ -507,9 +531,9 @@ static void ui_row(uint32_t knob, const char *label, const char *value, uint16_t
 {
     char n[3] = {(char)('1' + knob), ' ', 0};
     cv_begin(UI_WIDTH, UI_BODY.h, C_BG);
-    if (*label) {
+    if (*label || *value) {                     /* (no label: the value takes the row, as a long scale name) */
         int32_t x = cv_text(0, 0, &UI_BODY, n, C_OFF, C_BG);
-        cv_text(x, 0, &UI_BODY, label, C_INK, C_BG);
+        if (*label) cv_text(x, 0, &UI_BODY, label, C_INK, C_BG);
         cv_text((int32_t)UI_WIDTH - text_w(&UI_BODY, value), 0, &UI_BODY, value, value_colour, C_BG);
     }
     cv_blit(UI_LEFT, ROW_Y + knob * ROW_H);
@@ -902,7 +926,7 @@ static void draw_arp_pic(void)
     cv_begin(UI_WIDTH, PIC_H, C_BG);
     uint32_t n = held_n, oct = pat.v[PR_ARP_OCT], len = n * oct;
     if (!pat.v[PR_ARP_ON]) cv_text(0, 20, &UI_SMALL, "ARP: START (THEN HOLD KEYS)", C_GREEN, C_BG);
-    else if (!n) cv_text(0, 20, &UI_SMALL, "HOLD SOME KEYS", C_OFF, C_BG);
+    else if (!n) cv_text(0, 20, &UI_SMALL, pat.v[PR_ARP_ON] == ARP_LATCH ? "PLAY KEYS: THEY KEEP PLAYING" : "HOLD SOME KEYS", C_OFF, C_BG);
     else {
         if (len > 24u) len = 24u;
         int32_t cw = (int32_t)UI_WIDTH / (int32_t)(len ? len : 1u);
@@ -983,7 +1007,12 @@ static void draw_glo_pic(void)
 {
     cv_begin(UI_WIDTH, PIC_H, C_BG);
     int32_t x = cv_text(0, 0, &UI_LARGE, pc_names[set.key % 12u], C_GREEN, C_BG);
-    cv_text(x + 8, 4, &UI_SMALL, scales[scale_now.scale].name, C_INK, C_BG);
+    cv_text(x + 8, 1, &UI_SMALL, scales[scale_now.scale].name, C_INK, C_BG);
+    char b[32];
+    char *p = put_str(b, xpose_to_names[set.xpose_to % XPOSE_TOS]);
+    p = put_str(p, " ");
+    if (xpose_steps) put_num(p, xpose_steps, 1); else put_str(p, "0");
+    cv_text(x + 8, 13, &UI_SMALL, b, xpose_steps ? C_GREEN : C_OFF, C_BG);
     static const uint8_t white[7] = {0, 2, 4, 5, 7, 9, 11}, black[5] = {1, 3, 6, 8, 10};
     static const uint8_t black_at[5] = {1, 2, 4, 5, 6};
     int32_t ww = 14, y = 26, kh = 34;
@@ -1010,8 +1039,9 @@ static void draw_glo_rows(void)
         if (set.ch) fmt(v, set.ch, "");
         ui_row(0, "MIDI CH", set.ch ? v : "OMNI", C_INK);
         ui_row(1, "SYNC", set.sync_int ? "INTERNAL" : "AUTO", C_INK);
-        ui_row(2, "", "", C_INK);
-        ui_row(3, "", "", C_INK);
+        ui_row(2, "TRANSPOSE", xpose_to_names[set.xpose_to % XPOSE_TOS], C_GREEN);
+        put_num(v, xpose_steps, 1);
+        ui_row(3, "STEPS", xpose_steps ? v : "0", xpose_steps ? C_GREEN : C_INK);
         return;
     }
     ui_row(0, "KEY", pc_names[set.key % 12u], C_GREEN);
@@ -1074,6 +1104,8 @@ static void edit_page(uint8_t page, const int32_t s[4])
         } else if (glo_page2) {
             if (k == 0) { set.ch = (uint8_t)step_clamp(set.ch, s[k], 0, 16); midi_ch = set.ch; }
             if (k == 1) { set.sync_int = s[k] > 0; clock_set_sync(set.sync_int); }
+            if (k == 2) { set.xpose_to = (uint8_t)step_clamp(set.xpose_to, s[k], 0, XPOSE_TOS - 1); held_publish(); }
+            if (k == 3) { xpose_steps = step_clamp(xpose_steps, s[k], -21, 21); held_publish(); }
         } else {
             if (k == 0) { set.key = (uint8_t)((set.key + 120 + s[k]) % 12); scale_apply(); held_publish(); }
             if (k == 1) { set.scale = (uint8_t)(((int32_t)set.scale + (int32_t)SCALE_COUNT * 4 + s[k]) % (int32_t)SCALE_COUNT); scale_apply(); held_publish(); }
@@ -1110,7 +1142,7 @@ static const char *page_title(uint8_t page, char *b)
         return b;
     case P_ENV: return "ENV";
     case P_LFO: return pat.v[PR_LFO_ON] ? "LFO  ON" : "LFO  OFF";
-    case P_ARP: return pat.v[PR_ARP_ON] ? "ARP  ON" : "ARP  OFF";
+    case P_ARP: return pat.v[PR_ARP_ON] == ARP_LATCH ? "ARP  LATCH" : pat.v[PR_ARP_ON] ? "ARP  ON" : "ARP  OFF";
     case P_SEQ: return rec_on ? "SEQ  REC" : clk_run ? "SEQ  >" : "SEQ";
     default: return glo_page2 ? "GLO  2" : "GLO";
     }
@@ -1134,12 +1166,12 @@ static void draw_footer(uint8_t page)
     case P_EDIT: ui_footer(edit_page2 ? "EDIT: THE CHANNEL'S EQ" : "SELECT: CHANNEL  EDIT: KEYS", C_OFF); break;
     case P_ENV: ui_footer("FLOOR 100: A DRONE", C_OFF); break;
     case P_LFO: ui_footer("LFO: ON / OFF", C_OFF); break;
-    case P_ARP: ui_footer(pat.v[PR_ARP_ON] ? "ARP: OFF" : "ARP: ON", C_OFF); break;
+    case P_ARP: ui_footer(pat.v[PR_ARP_ON] == ARP_LATCH ? "ARP: OFF" : pat.v[PR_ARP_ON] ? "ARP: LATCH" : "ARP: ON", C_OFF); break;
     case P_SEQ:
         ui_footer(rec_on ? (clk_run ? "TURN KNOBS: MOTION" : "REC: DONE   SEL: A REST") :
                   seq.n || lanes_used() ? "PLAY, THEN REC: KNOBS" : "REC: RECORD NOTES", rec_on ? C_RED : C_OFF);
         break;
-    default: ui_footer(glo_page2 ? "GLO: KEY SCALE TEMPO" : "GLO: MIDI, SYNC", C_OFF); break;
+    default: ui_footer(glo_page2 ? "KEYS: TRANSPOSE  GLO: KEY" : "KEYS: TRANSPOSE  GLO: MORE", C_OFF); break;
     }
 }
 
@@ -1161,7 +1193,7 @@ static uint32_t page_state(uint8_t page)
         MIX(motion_pos() >> 8);
         for (uint32_t i = 0; i < LANES; i++) { MIX(lane[i].id); MIX(lane[i].suspended); if (lane[i].id != 0xFF) for (uint32_t k = 0; k < PTS; k++) MIX(lane[i].pt[k]); }
         break;
-    default: MIX(set.key); MIX(set.scale); break;
+    default: MIX(set.key); MIX(set.scale); MIX(xpose_steps); MIX(set.xpose_to); break;
     }
     return h;
 }
@@ -1172,7 +1204,7 @@ static uint32_t row_state(uint8_t page)
     MIX(edit_page2); MIX(glo_page2); MIX(sel);
     for (uint32_t i = 0; i < NPARAM; i++) MIX(pat.v[i]);
     if (page == P_SEQ) { MIX(seqset.rate); MIX(seqset.gate); MIX(seq.n); MIX(seqset.motion); MIX(lanes_used()); }
-    if (page == P_GLO) { MIX(set.key); MIX(set.scale); MIX(set.tempo); MIX(set.octave); MIX(set.ch); MIX(set.sync_int); MIX(bpm_now()); MIX(clk_ext()); }
+    if (page == P_GLO) { MIX(xpose_steps); MIX(set.xpose_to); MIX(set.key); MIX(set.scale); MIX(set.tempo); MIX(set.octave); MIX(set.ch); MIX(set.sync_int); MIX(bpm_now()); MIX(clk_ext()); }
     return h;
 }
 #undef MIX
@@ -1201,6 +1233,8 @@ static void app_main(void)
     uint32_t held_since[NBTN] = {0};
     uint32_t long_done = 0, was_on_page = 0;
     uint8_t page = P_HOME, drawn_page = 0xFF;
+    uint32_t played = 0;                        /* the keys that sound (not the ones that transposed) */
+    int32_t xpose_note = -1;
     uint32_t prev_keys = 0, drawn_state = 0, drawn_rows = 0, drawn_footer = ~0u, title_state = ~0u, drawn_line = ~0u;
     static char msg[48];
 #if !BOARD_SMK37
@@ -1215,6 +1249,7 @@ static void app_main(void)
     if (set.key > 11u) set.key = 0;
     if (set.scale >= SCALE_COUNT) set.scale = 1;
     if (set.octave < -2 || set.octave > 2) set.octave = 0;
+    if (set.xpose_to >= XPOSE_TOS) set.xpose_to = XT_BOTH;
     set.sync_int &= 1u;
     midi_ch = set.ch;
     clk_tempo = set.tempo;
@@ -1266,10 +1301,15 @@ static void app_main(void)
                 if (i == BTN_EDIT && (was_on_page & bit)) edit_page2 = !edit_page2;
                 if (i == BTN_GLO && (was_on_page & bit)) glo_page2 = !glo_page2;
                 if (i == BTN_LFO && (was_on_page & bit)) { pat.v[PR_LFO_ON] = !pat.v[PR_LFO_ON]; say(pat.v[PR_LFO_ON] ? "LFO ON" : "LFO OFF"); }
-                if (i == BTN_ARP && (was_on_page & bit)) {
-                    all_off();
-                    pat.v[PR_ARP_ON] = !pat.v[PR_ARP_ON];
-                    say(pat.v[PR_ARP_ON] ? "ARP ON" : "ARP OFF");
+                if (i == BTN_ARP && (was_on_page & bit)) {   /* OFF > ON > LATCH > OFF */
+                    uint8_t next = (uint8_t)((pat.v[PR_ARP_ON] + 1u) % 3u);
+                    if (next == ARP_LATCH) {                /* (the keys held now stay) */
+                        arp_fingers = 0;
+                        for (uint32_t k = 0; k < 27u; k++) arp_fingers += (uint8_t)(fm1_in.notes >> k & 1u);
+                    }
+                    else all_off();
+                    pat.v[PR_ARP_ON] = next;
+                    say(next == ARP_LATCH ? "ARP LATCH: THE NOTES STAY" : next ? "ARP ON" : "ARP OFF");
                 }
                 if (i == BTN_PLAY) clock_toggle();
                 if (i == BTN_REC) {
@@ -1326,8 +1366,21 @@ static void app_main(void)
         prev_keys = keys;
         for (uint32_t k = 0; k < 27u; k++) {
             int32_t note = lowest_note() + (int32_t)k;
-            if (up >> k & 1u) play(0, (uint8_t)note);
-            if (down >> k & 1u) play(1, (uint8_t)note);
+            if ((up >> k & 1u) && (played >> k & 1u)) { play(0, (uint8_t)note); played &= ~(1u << k); }
+            if (!(down >> k & 1u)) continue;
+            if (page == P_GLO) {                /* GLO: the keys TRANSPOSE the SEQ and / or the ARP */
+                xpose_steps = scale_note_step(note) - scale_note_step(lowest_note() + 7);
+                xpose_note = note;
+                held_publish();
+                char *p = put_str(msg, "TRANSPOSE ");
+                p = put_str(p, xpose_to_names[set.xpose_to % XPOSE_TOS]);
+                *p++ = ' ';
+                if (xpose_steps) put_num(p, xpose_steps, 1); else put_str(p, "0");
+                say(msg);
+                continue;
+            }
+            play(1, (uint8_t)note);
+            played |= 1u << k;
         }
 
         midi_poll(0);
@@ -1338,7 +1391,7 @@ static void app_main(void)
         /* ---- LEDs: the keys held lit; the scale's notes glow */
         for (uint32_t k = 0; k < 27u; k++) {
             int32_t n = lowest_note() + (int32_t)k, pc = (n + 1200) % 12;
-            fm1_led_key(KEY_LED(k), keys >> k & 1u);
+            fm1_led_key(KEY_LED(k), page == P_GLO ? (xpose_note < 0 ? k == 7u : n == xpose_note) && xpose_steps == scale_note_step(n) - scale_note_step(lowest_note() + 7) : keys >> k & 1u);
             fm1_led_key_glow(KEY_LED(k), scale_contains((uint8_t)pc));
         }
         static uint32_t beat_seen, beat_t;

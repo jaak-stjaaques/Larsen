@@ -55,9 +55,9 @@ EDIT and ENV. The fader rows turn amber over the edge.
 | **EDIT** | The selected channel's EQ. EDIT again: how the keys play the desk (KEYS, GLIDE, SPREAD, LEVEL). |
 | **ENV** | How a key opens a fader: ATTACK, RELEASE, FLOOR, STRIKE. |
 | **LFO** | The LFO. LFO again: on / off. |
-| **ARP** | The arpeggiator. ARP again: on / off. |
+| **ARP** | The arpeggiator. ARP again: OFF > ON > LATCH (the notes keep playing when you let go). |
 | **SEQ** | The sequencer and the motion lanes. Hold SEQ: clear the notes. |
-| **GLO** | Key, scale, tempo, octave. GLO again: MIDI channel, sync. |
+| **GLO** | Key, scale, tempo, octave; here the keys transpose the SEQ and / or the ARP. GLO again: MIDI channel, sync, transpose. |
 | **SEL** | **KICK**: a short burst of noise into every input. **Hold SEL: HOLD** (the channels stay open when you let go of the keys; hold SEL again to let them go). While recording notes with the transport stopped: a rest. |
 | **OCT− / OCT+** | The octave (−2 .. +2). |
 | **PLAY** | Starts and stops the SEQ and the motion lanes (a MIDI clock's transport follows). |
@@ -172,10 +172,14 @@ The three channels get the LFO a third of a cycle apart (the three dots on the p
 
 ## ARP
 
-<p align="center"><img src="screenshots/arp.png" width="320" alt="ARP ON: the pattern going up; PATTERN, RATE, RANGE and GATE"></p>
+<p align="center"><img src="screenshots/arp.png" width="320" alt="ARP LATCH: the latched notes going up; PATTERN, RATE, RANGE and GATE"></p>
 
 Hold keys; the ARP plays them into the desk. **PATTERN** (UP, DOWN, UP DOWN, RANDOM, AS PLAYED), **RATE**
 (1/4 .. 1/32, triplets), **RANGE** (1 to 3 octaves), **GATE**.
+
+**ARP again** goes **OFF > ON > LATCH**. In **LATCH** the notes keep playing when you let go of the keys: both hands
+are free for the knobs. Play new keys (after letting go of all of them) and they replace the old ones; keys held
+together add to each other. On the GLO page the keys **transpose** a latched ARP (below).
 
 ## SEQ and MOTION
 
@@ -208,10 +212,17 @@ The SEQ and the motion are not saved with the sound.
 
 ## GLO
 
-<p align="center"><img src="screenshots/glo.png" width="320" alt="GLO: the key and scale on a keyboard; KEY, SCALE, TEMPO and OCTAVE"> <img src="screenshots/glo2.png" width="320" alt="GLO 2: MIDI CH and SYNC"></p>
+<p align="center"><img src="screenshots/glo.png" width="320" alt="GLO: the key and scale on a keyboard, the keys transposing the SEQ and the ARP by +2; KEY, SCALE, TEMPO and OCTAVE"> <img src="screenshots/glo2.png" width="320" alt="GLO 2: MIDI CH, SYNC, TRANSPOSE and STEPS"></p>
 
 **KEY**, **SCALE** (48), **TEMPO**, **OCTAVE**; GLO again: **MIDI CH** (OMNI or 1–16), **SYNC** (AUTO: a MIDI clock leads
-when there is one; INTERNAL). Every pitch in LARSEN goes through the scale: the keys, the PITCH knobs, the SEQ, the ARP.
+when there is one; INTERNAL), **TRANSPOSE** and **STEPS** (below). Every pitch in LARSEN goes through the scale: the
+keys, the PITCH knobs, the SEQ, the ARP.
+
+**TRANSPOSE.** On the GLO page (and only there) the keys don't play: they **transpose the SEQ and / or the ARP**. The
+C in the middle of the keyboard (the 8th key) is no transposition; every key above or below moves the notes that many
+steps of the scale up or down, so they stay in the scale. The keyboard on the screen shows how far (SEQ+ARP +2, say).
+On GLO 2, knob 3 (**TRANSPOSE**) chooses what moves: **SEQ+ARP**, **SEQ** or **ARP**; knob 4 (**STEPS**) sets the
+transposition by hand. The transposition is not saved: at power-on it is 0.
 
 ## The sounds
 

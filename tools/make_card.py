@@ -11,7 +11,7 @@ from PIL import Image
 root = Path(__file__).resolve().parent.parent
 host = root / "build/host"
 shots = {"boot": 900, "home": 3000, "fx": 3700, "edit": 4300, "edit2": 4700, "env": 5100, "lfo": 5900, "arp": 7100,
-         "seq": 13000, "glo": 13400}
+         "seq": 13000, "glo": 13400, "glo2": 14000}
 out = root / "docs/screenshots"
 out.mkdir(parents=True, exist_ok=True)
 for name, t in shots.items():

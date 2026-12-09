@@ -26,14 +26,15 @@ themselves, and every sound is the desk **howling** (the *Larsen effect*). There
   agree), ALL. **LOOP** puts 1 to 16 whole waves of the note in a loop: still in tune, slower, with a growl.
 - **A limiter you cannot turn off**: DC blocker, peak limiter, soft ceiling at about −6 dB, whatever the loops do.
 - **The SEQ records your knobs**: with PLAY running and REC on, every knob you turn goes into one of **4 motion lanes**,
-  played back on every pass (half speed, double, backwards). And 32 steps of notes, an ARP, an LFO (pitch, feedback,
+  played back on every pass (half speed, double, backwards). And 32 steps of notes, an ARP with **LATCH** (both
+  hands free for the knobs), the keys **transposing the SEQ and / or the ARP** on GLO, an LFO (pitch, feedback,
   sharpness, loop, colour, return), a tempo **echo** whose **RETURN** feeds the desk again, 48 scales.
 - **8 sounds and 8 USER slots**. Every button does what it says; one page each.
 - **Dinghy inside**: MIDI clock sync, MIDI in and out, USB audio, FM‑1 Mirror, the backup page.
 
 [Read the operator manual](docs/OPERATOR-MANUAL.md) · [Credits and licenses](LICENSING.md) · [Changelog](CHANGELOG.md)
 
-**Version 0.0.1** builds as `larsen_0.0.1.fwsc` (on the `build` branch; a tagged release: `larsen-0.0.1.fwsc`). The
+**Version 0.0.2** builds as `larsen_0.0.2.fwsc` (on the `build` branch; a tagged release: `larsen-0.0.2.fwsc`). The
 host tests and the sound check pass.
 
 ## Build
