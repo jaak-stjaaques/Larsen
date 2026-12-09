@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.2
+
+- **ARP LATCH**: ARP pressed again goes OFF > ON > LATCH. In LATCH the notes keep playing when you let go of the keys,
+  so both hands are free for the knobs; the next key after letting go starts a new set (keys held together add to it).
+- **TRANSPOSE on GLO**: on the GLO page the keys move the SEQ and / or the ARP up and down the scale (the C in the
+  middle of the keyboard: no transposition) instead of playing. GLO 2: TRANSPOSE (SEQ+ARP, SEQ or ARP) and STEPS.
+- Fixed: the scales with long names (as UKRAINIAN DORIAN) left the SCALE row on GLO empty. They now take the row.
+
 ## 0.0.1
 
 The first LARSEN, on Dinghy (taken from SINEFX 0.0.1's platform).
