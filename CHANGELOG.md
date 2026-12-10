@@ -2,6 +2,11 @@
 
 ## 0.0.2
 
+LARSEN's first release, tested on a real FM-1: a no-input mixing desk on the FM-1. Three channels feed back into
+themselves, with no oscillator anywhere; over THE EDGE a channel howls at its EQ band's pitch, and the keys move the bands
+in tune. TAME / WILD, six routings, an echo whose RETURN feeds the desk, a limiter that always holds, and a SEQ that
+records your knob moves. Everything in 0.0.1 below, and:
+
 - **ARP LATCH**: ARP pressed again goes OFF > ON > LATCH. In LATCH the notes keep playing when you let go of the keys,
   so both hands are free for the knobs; the next key after letting go starts a new set (keys held together add to it).
 - **TRANSPOSE on GLO**: on the GLO page the keys move the SEQ and / or the ARP up and down the scale (the C in the
