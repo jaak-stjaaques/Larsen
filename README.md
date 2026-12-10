@@ -10,7 +10,7 @@
 </p>
 
 > [!WARNING]
-> Not yet tested on a real FM-1: use at your own risk.
+> Tested on a real FM-1, but use at your own risk.
 
 LARSEN is a **no-input mixing desk** on the **M‑VAVE FM‑1**. Nothing goes in: three channels feed back into
 themselves, and every sound is the desk **howling** (the *Larsen effect*). There is no oscillator anywhere.
