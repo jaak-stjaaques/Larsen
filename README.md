@@ -34,7 +34,7 @@ themselves, and every sound is the desk **howling** (the *Larsen effect*). There
 
 [Read the operator manual](docs/OPERATOR-MANUAL.md) · [Credits and licenses](LICENSING.md) · [Changelog](CHANGELOG.md)
 
-**Version 0.0.2** builds as `larsen_0.0.2.fwsc` (on the `build` branch; a tagged release: `larsen-0.0.2.fwsc`). The
+**Version 0.0.3** builds as `larsen_0.0.3.fwsc` (on the `build` branch; a tagged release: `larsen-0.0.3.fwsc`). The
 host tests and the sound check pass.
 
 ## Build

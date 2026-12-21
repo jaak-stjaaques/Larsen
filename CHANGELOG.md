@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.3
+
+- The boot screen without the line under the name: only the logo, LARSEN and the version.
+
 ## 0.0.2
 
 LARSEN's first release, tested on a real FM-1: a no-input mixing desk on the FM-1. Three channels feed back into
